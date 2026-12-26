@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>聖餐会 英語字幕</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1b2a);--ink:light-dark(#14213d,#eef2f7);--mute:light-dark(#5b6577,#9fb0c4);--line:light-dark(#d9dee7,#24364a);--card:light-dark(#f3f6fa,#13263a);--acc:#1f6feb;--ok:#1a7f37;--warn:#b35900;--bad:#c62828}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.danger{color:var(--bad)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.1;margin:0}
+h2{font-size:20px;margin:24px 0 8px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mute{color:var(--mute);font-size:14px}
+.hide{display:none!important}
+header.top{background:#14213d;color:#fff;padding:14px 16px}
+header.top .wrap{padding:0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+nav button[aria-selected=true]{background:#fff;color:#14213d}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mute);margin-inline-end:6px}
+.dot.on{background:#2ea043}.dot.err{background:var(--bad)}
+.big{font-size:18px;min-height:56px;padding:0 24px}
+.interim{min-height:3.2em;padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--mute)}
+.lines{display:grid;gap:10px;margin-top:12px}
+.ln{padding:10px 12px;border-radius:10px;background:var(--card)}
+.ln .ja{color:var(--mute);font-size:14px}
+.ln .en{font-size:17px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.stat div{background:var(--card);border-radius:10px;padding:10px}
+.stat b{display:block;font-size:22px}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:6px;text-align:start;vertical-align:top}
+td input{padding:8px}
+.steps li{margin-bottom:8px}
+.qrbox{display:grid;place-items:center;gap:8px;padding:20px;background:#fff;color:#111;border-radius:16px;max-width:420px}
+.qrbox svg{width:100%;max-width:320px;height:auto}
+.qrbox .t{font-size:22px;font-weight:700;text-align:center}
+code,.url{overflow-wrap:anywhere}
+.msg{padding:10px 12px;border-radius:10px;background:var(--card);margin:8px 0}
+.msg.warn{border-inline-start:4px solid var(--warn)}
+.msg.bad{border-inline-start:4px solid var(--bad)}
+/* viewer */
+body.viewer{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.vhead{position:sticky;top:0;background:#14213d;color:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center;justify-content:space-between;z-index:2}
+.vhead button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35);min-width:44px;padding:0 10px}
+.vlines{padding:14px 16px 120px;max-width:760px;margin:0 auto;display:grid;gap:14px}
+.vlines p{margin:0;font-size:var(--fs,22px);line-height:1.45}
+.vlines p.old{color:var(--mute)}
+.jump{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;border:0;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;inset:0;display:grid;place-items:center}.qrbox{max-width:none;width:80vw}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<!-- ===== Viewer (attendee) ===== -->
+<div id="viewer" class="hide">
+  <div class="vhead">
+    <div><span id="vdot" class="dot"></span><span id="vstatus">Connecting…</span></div>
+    <div class="row"><button id="fsMinus" aria-label="Smaller text">A−</button><button id="fsPlus" aria-label="Larger text">A+</button></div>
+  </div>
+  <div id="vlines" class="vlines" aria-live="polite"><p class="old" id="vempty">Live English translation will appear here when the talk begins.</p></div>
+  <button id="jump" class="jump hide">Jump to latest ↓</button>
+</div>
+
+<!-- ===== Presenter ===== -->
+<div id="presenter" class="hide">
+<header class="top"><div class="wrap">
+  <h1>聖餐会 英語字幕</h1>
+  <nav class="row" role="tablist">
+    <button role="tab" data-tab="live" aria-selected="true">配信</button>
+    <button role="tab" data-tab="gloss" aria-selected="false">用語集</button>
+    <button role="tab" data-tab="qr" aria-selected="false">QRコード</button>
+    <button role="tab" data-tab="setup" aria-selected="false">設定</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<!-- Live -->
+<section id="tab-live">
+  <div id="setupWarn" class="msg warn hide"></div>
+  <div class="row">
+    <button id="micBtn" class="pri big">● 聞き取りを開始</button>
+    <span><span id="pdot" class="dot"></span><span id="pstatus">停止中</span></span>
+  </div>
+  <p class="mute">話者の近くにこの端末を置いてください。パソコン版のChromeが一番安定します。画面がスリープしないよう電源につないでください。</p>
+  <div class="interim" id="interim">（話している日本語がここに出ます）</div>
+  <div class="stat">
+    <div><span class="mute">今日の翻訳回数</span><b id="reqCount">0</b><span class="mute">無料枠の目安 1日約500回</span></div>
+    <div><span class="mute">翻訳待ち</span><b id="queueCount">0</b></div>
+    <div><span class="mute">使用モデル</span><b id="modelName" style="font-size:15px">未設定</b></div>
+  </div>
+  <details>
+    <summary>手で入力して送る（マイクが使えないとき）</summary>
+    <div class="row" style="margin-top:8px"><input id="manualJa" placeholder="日本語を入力"><button id="manualSend">英訳して送る</button></div>
+  </details>
+  <div class="row" style="margin-top:12px">
+    <button id="clearBtn" class="danger">字幕を消して新しく始める</button>
+    <span class="mute">毎週の開始前に押すと、参加者の画面が空になります。</span>
+  </div>
+  <div id="plines" class="lines"></div>
+</section>
+
+<!-- Glossary -->
+<section id="tab-gloss" class="hide">
+  <h2>教会用語集</h2>
+  <p class="mute">日本語の欄は「/」で区切ると、音声認識の聞き間違い（例: 聖餐会/生産会）もまとめて登録できます。翻訳のたびに、話に出てきた用語だけをGeminiに渡します。この端末に保存されます。</p>
+  <div class="row"><input id="gSearch" placeholder="検索" style="flex:1 1 200px"><button id="gAdd" class="pri">＋ 用語を追加</button></div>
+  <div class="scroll" style="margin-top:8px"><table><thead><tr><th style="width:40%">日本語（/で別表記）</th><th style="width:45%">英語</th><th></th></tr></thead><tbody id="gBody"></tbody></table></div>
+  <p class="mute" id="gCount"></p>
+  <div class="row">
+    <button id="gExport">書き出し（ファイル保存）</button>
+    <label class="row" style="gap:6px"><button id="gImportBtn" type="button">読み込み</button><input id="gImport" type="file" accept=".json,application/json" class="hide"></label>
+    <button id="gReset" class="danger">最初の用語集に戻す</button>
+  </div>
+</section>
+
+<!-- QR -->
+<section id="tab-qr" class="hide">
+  <h2>参加者用QRコード</h2>
+  <p class="mute">このQRコードは毎週同じです。印刷して席に置いておけます。読み取ると英語字幕のページが開きます（サインイン不要）。</p>
+  <div id="qrMissing" class="msg warn hide">設定タブで「データベースのURL」を入れると、QRコードが表示されます。</div>
+  <div id="printArea"><div class="qrbox" id="qrBox"></div></div>
+  <p class="url mute" id="viewUrl"></p>
+  <div class="row"><button id="printBtn" class="pri">印刷する</button><button id="copyUrl">リンクをコピー</button><button id="openView">参加者画面を開いてみる</button></div>
+</section>
+
+<!-- Setup -->
+<section id="tab-setup" class="hide">
+  <h2>設定</h2>
+  <label>Gemini APIキー（Google AI Studioの無料キー）<input id="sKey" type="password" autocomplete="off" placeholder="AIza…"></label>
+  <p class="mute">キーはこの端末のブラウザにだけ保存され、参加者には送られません。</p>
+  <label>データベースのURL（Firebase Realtime Database）<input id="sDb" placeholder="https://xxxx-default-rtdb.asia-southeast1.firebasedatabase.app"></label>
+  <label>配信ルームID<input id="sRoom" readonly></label>
+  <div class="row" style="margin-top:8px"><button id="sSave" class="pri">保存</button><button id="sTest">接続テスト</button><button id="sNewRoom" class="danger">ルームIDを作り直す</button></div>
+  <div id="sResult" class="msg hide"></div>
+  <details style="margin-top:12px"><summary>詳しい設定</summary>
+    <label>モデル（空欄なら自動でFlash-Liteを選びます）<input id="sModel" placeholder="自動"></label>
+    <label>翻訳の最短間隔（秒）<input id="sGap" type="number" min="4" max="30" value="6"></label>
+    <p class="mute">無料枠は1分あたり約15回・1日約500回です。6秒なら1時間で最大600回なので、話の切れ目がある実際のスピーチでは400回前後に収まる見込みです。上限に当たると自動で少し待ってから続けます。</p>
+  </details>
+
+  <h2>はじめての準備（1回だけ・すべて無料）</h2>
+  <ol class="steps">
+    <li><b>Gemini APIキー:</b> Google AI Studio（aistudio.google.com）にGoogleアカウントでログインし、「Get API key」→「APIキーを作成」。表示されたキーを上の欄に貼り付けます。請求先（クレジットカード）は登録しないでください。登録しなければ料金は発生しません。</li>
+    <li><b>Firebaseプロジェクト:</b> Firebaseコンソール（console.firebase.google.com）で「プロジェクトを作成」。名前は自由、Googleアナリティクスはオフで大丈夫です。料金プランは無料のSparkのままにします。</li>
+    <li><b>Realtime Database:</b> 左のメニュー「構築」→「Realtime Database」→「データベースを作成」。場所はシンガポール（asia-southeast1）など近い所、モードは「ロックモード」で作成します。</li>
+    <li><b>ルール:</b> 「ルール」タブを開き、中身を下のルールに全部置き換えて「公開」します。<div class="row" style="margin-top:6px"><button id="copyRules">ルールをコピー</button></div></li>
+    <li><b>URL:</b> 「データ」タブの上に出ている https:// で始まるURLをコピーし、上の「データベースのURL」に貼って保存します。</li>
+    <li><b>テスト:</b> 「接続テスト」を押し、QRコードタブの「参加者画面を開いてみる」で動きを確かめます。</li>
+  </ol>
+  <pre id="rulesText" class="msg" style="white-space:pre-wrap;font-size:13px"></pre>
+</section>
+</main>
+</div>
+
+<script>
+/* 初期用語集: [日本語（/で聞き間違い・別表記）, 英語] */
+var DEFAULT_GLOSS = [
+ ["末日聖徒イエス・キリスト教会/松実生徒イエス・キリスト教会/末日聖徒イエスキリスト教会", "The Church of Jesus Christ of Latter-day Saints"],
+ ["末日聖徒/松実生徒/抹日聖徒", "Latter-day Saints"],
+ ["聖餐会/生産会/聖さん会/成算会", "sacrament meeting"],
+ ["聖餐/生産/聖さん", "the sacrament"],
+ ["断食証会/断食あかし会", "fast and testimony meeting"],
+ ["総大会", "general conference"],
+ ["ステーク大会", "stake conference"],
+ ["天の御父/天のお父様/天の父", "Heavenly Father"],
+ ["御父", "the Father"],
+ ["イエス・キリスト/イエスキリスト", "Jesus Christ"],
+ ["救い主/救いぬし", "the Savior"],
+ ["贖い主", "the Redeemer"],
+ ["主", "the Lord"],
+ ["聖霊/精霊", "the Holy Ghost"],
+ ["御霊/みたま", "the Spirit"],
+ ["神会", "the Godhead"],
+ ["贖罪/しょく罪", "the Atonement of Jesus Christ"],
+ ["贖い/あがない", "redemption"],
+ ["復活", "the Resurrection"],
+ ["回復", "the Restoration"],
+ ["救いの計画", "the plan of salvation"],
+ ["幸福の計画", "the plan of happiness"],
+ ["昇栄", "exaltation"],
+ ["日の栄えの王国", "the celestial kingdom"],
+ ["選択の自由", "agency"],
+ ["悔い改め", "repentance"],
+ ["バプテスマ/洗礼", "baptism"],
+ ["確認", "confirmation"],
+ ["聖霊の賜物", "the gift of the Holy Ghost"],
+ ["聖約の道", "the covenant path"],
+ ["聖約/誓約", "covenant"],
+ ["儀式", "ordinance"],
+ ["証/あかし", "testimony"],
+ ["改心", "conversion"],
+ ["戒め", "commandments"],
+ ["知恵の言葉", "the Word of Wisdom"],
+ ["純潔の律法", "the law of chastity"],
+ ["什分の一/じゅうぶんの一/十分の一", "tithing"],
+ ["断食献金", "fast offering"],
+ ["断食", "fasting"],
+ ["神殿推薦状", "temple recommend"],
+ ["神殿", "temple"],
+ ["主の宮", "the house of the Lord"],
+ ["エンダウメント", "endowment"],
+ ["結び固め", "sealing"],
+ ["永遠の家族", "eternal family"],
+ ["家族歴史/家族歴史探求", "family history"],
+ ["神権/神件", "priesthood"],
+ ["アロン神権", "Aaronic Priesthood"],
+ ["メルキゼデク神権", "Melchizedek Priesthood"],
+ ["神権の祝福", "priesthood blessing"],
+ ["祝福師の祝福", "patriarchal blessing"],
+ ["祝福師", "patriarch"],
+ ["按手", "laying on of hands"],
+ ["執事", "deacon"],
+ ["祭司", "priest"],
+ ["長老定員会", "elders quorum"],
+ ["定員会", "quorum"],
+ ["長老", "elder"],
+ ["大祭司", "high priest"],
+ ["監督会/ビショップリック", "bishopric"],
+ ["監督/ビショップ", "bishop"],
+ ["顧問", "counselor"],
+ ["ステーク会長会", "stake presidency"],
+ ["ステーク会長", "stake president"],
+ ["高等評議員", "high councilor"],
+ ["ステーク", "stake"],
+ ["ワード評議会", "ward council"],
+ ["ワード", "ward"],
+ ["支部会長", "branch president"],
+ ["支部", "branch"],
+ ["扶助協会/不常協会/扶助教会", "Relief Society"],
+ ["若い女性", "Young Women"],
+ ["若い男性", "Young Men"],
+ ["初等協会/初頭協会", "Primary"],
+ ["日曜学校", "Sunday School"],
+ ["青少年", "youth"],
+ ["召し/めし", "calling"],
+ ["解任", "release"],
+ ["支持します/支持", "sustain"],
+ ["聖任", "ordain"],
+ ["任命", "set apart"],
+ ["ミニスタリング/奉仕の業", "ministering"],
+ ["奉仕", "service"],
+ ["家庭の夕べ", "home evening"],
+ ["わたしに従ってきなさい/私に従ってきなさい", "Come, Follow Me"],
+ ["大管長会", "the First Presidency"],
+ ["大管長", "the President of the Church"],
+ ["十二使徒定員会/十二使徒", "the Quorum of the Twelve Apostles"],
+ ["使徒", "apostle"],
+ ["七十人", "the Seventy"],
+ ["中央幹部", "General Authorities"],
+ ["中央役員", "General Officers"],
+ ["預言者/予言者", "prophet"],
+ ["聖見者", "seer"],
+ ["啓示者", "revelator"],
+ ["啓示", "revelation"],
+ ["生ける預言者/生ける予言者", "the living prophet"],
+ ["伝道部会長", "mission president"],
+ ["伝道部", "mission"],
+ ["専任宣教師", "full-time missionary"],
+ ["帰還宣教師", "returned missionary"],
+ ["宣教師", "missionary"],
+ ["伝道", "missionary work"],
+ ["モルモン書/モルモン所", "the Book of Mormon"],
+ ["教義と聖約/教義と誓約", "the Doctrine and Covenants"],
+ ["高価な真珠", "the Pearl of Great Price"],
+ ["旧約聖書", "the Old Testament"],
+ ["新約聖書", "the New Testament"],
+ ["聖文/聖典", "the scriptures"],
+ ["聖書", "the Bible"],
+ ["ニーファイ第一書", "1 Nephi"],
+ ["ニーファイ第二書", "2 Nephi"],
+ ["アルマ書", "Alma"],
+ ["モーサヤ書", "Mosiah"],
+ ["モロナイ書", "Moroni"],
+ ["ジョセフ・スミス/ジョセフスミス", "Joseph Smith"],
+ ["最初の示現", "the First Vision"],
+ ["開会の祈り", "opening prayer"],
+ ["閉会の祈り", "closing prayer"],
+ ["賛美歌", "hymn"],
+ ["兄弟", "Brother"],
+ ["姉妹", "Sister"],
+ ["イエス・キリストの御名によって/イエスキリストの御名によって", "in the name of Jesus Christ"],
+ ["アーメン", "amen"]
+];
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+/* ---------- shared helpers ---------- */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const DB_RE = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)$/;
+const ROOM_RE = /^[a-z0-9]{6,32}$/;
+const cleanDb = u => (u || '').trim().replace(/\/+$/, '');
+const newRoomId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
+const localDate = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+
+/* apply a Firebase streaming put/patch to a local object */
+function applyPath(state, path, data) {
+  const parts = path.split('/').filter(Boolean);
+  if (!parts.length) return data == null ? {} : (typeof data === 'object' ? data : {});
+  let o = state;
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (typeof o[parts[i]] !== 'object' || o[parts[i]] === null) o[parts[i]] = {};
+    o = o[parts[i]];
+  }
+  const last = parts[parts.length - 1];
+  if (data == null) delete o[last]; else o[last] = data;
+  return state;
+}
+
+const params = new URLSearchParams(location.search);
+const vRoom = params.get('room'), vDb = cleanDb(params.get('db'));
+
+if (vRoom && vDb) startViewer(); else startPresenter();
+
+/* ================= VIEWER ================= */
+function startViewer() {
+  document.documentElement.lang = 'en';
+  document.title = 'Live English translation';
+  document.body.classList.add('viewer');
+  $('viewer').classList.remove('hide');
+  const status = (t, cls) => { $('vstatus').textContent = t; $('vdot').className = 'dot ' + (cls || ''); };
+  if (!DB_RE.test(vDb) || !ROOM_RE.test(vRoom)) { status('This link is not valid.', 'err'); return; }
+
+  let fs = store.get('fs', 22);
+  const setFs = v => { fs = Math.max(16, Math.min(40, v)); document.documentElement.style.setProperty('--fs', fs + 'px'); store.set('fs', fs); };
+  setFs(fs);
+  $('fsMinus').onclick = () => setFs(fs - 2);
+  $('fsPlus').onclick = () => setFs(fs + 2);
+
+  let state = {}, follow = true, shown = new Map();
+  const box = $('vlines');
+  const nearBottom = () => window.innerHeight + window.scrollY >= document.body.scrollHeight - 80;
+  window.addEventListener('scroll', () => { follow = nearBottom(); $('jump').classList.toggle('hide', follow); });
+  $('jump').onclick = () => { follow = true; window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); $('jump').classList.add('hide'); };
+
+  function render() {
+    const lines = state.lines && typeof state.lines === 'object' ? state.lines : {};
+    const keys = Object.keys(lines).sort();
+    const keep = new Set(keys);
+    for (const [k, el] of shown) if (!keep.has(k)) { el.remove(); shown.delete(k); }
+    for (const k of keys) {
+      const en = lines[k] && typeof lines[k].en === 'string' ? lines[k].en : '';
+      if (!shown.has(k)) { const p = document.createElement('p'); p.textContent = en; box.appendChild(p); shown.set(k, p); }
+      else if (shown.get(k).textContent !== en) shown.get(k).textContent = en;
+    }
+    $('vempty').classList.toggle('hide', keys.length > 0);
+    const ps = [...shown.values()];
+    ps.forEach((p, i) => p.classList.toggle('old', i < ps.length - 3));
+    const live = state.meta && state.meta.live === true;
+    status(keys.length || live ? (live ? 'Live' : 'Paused') : 'Waiting for the talk to begin', live ? 'on' : '');
+    if (follow) window.scrollTo({ top: document.body.scrollHeight });
+    else $('jump').classList.remove('hide');
+  }
+
+  let es, retry = 1000;
+  function connect() {
+    status('Connecting…');
+    es = new EventSource(vDb + '/rooms/' + vRoom + '.json');
+    const onEv = (e, patch) => {
+      let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (!m || typeof m.path !== 'string') return;
+      if (patch && m.data && typeof m.data === 'object') {
+        for (const k of Object.keys(m.data)) state = applyPath(state, m.path.replace(/\/$/, '') + '/' + k, m.data[k]);
+      } else state = applyPath(state, m.path, m.data);
+      retry = 1000; render();
+    };
+    es.addEventListener('put', e => onEv(e, false));
+    es.addEventListener('patch', e => onEv(e, true));
+    es.addEventListener('cancel', () => { status('Not allowed to read captions.', 'err'); es.close(); });
+    es.onerror = () => { status('Reconnecting…', 'err'); es.close(); setTimeout(connect, retry); retry = Math.min(retry * 2, 15000); };
+  }
+  connect();
+}
+
+/* ================= PRESENTER ================= */
+function startPresenter() {
+  $('presenter').classList.remove('hide');
+
+  /* --- tabs --- */
+  const tabs = document.querySelectorAll('nav [data-tab]');
+  tabs.forEach(b => b.onclick = () => {
+    tabs.forEach(x => x.setAttribute('aria-selected', x === b));
+    ['live', 'gloss', 'qr', 'setup'].forEach(t => $('tab-' + t).classList.toggle('hide', t !== b.dataset.tab));
+    if (b.dataset.tab === 'qr') drawQr();
+  });
+
+  /* --- settings --- */
+  let cfg = store.get('cfg', {});
+  if (!cfg.room || !ROOM_RE.test(cfg.room)) { cfg.room = newRoomId(); store.set('cfg', cfg); }
+  const fill = () => { $('sKey').value = cfg.key || ''; $('sDb').value = cfg.db || ''; $('sRoom').value = cfg.room; $('sModel').value = cfg.model || ''; $('sGap').value = cfg.gap || 6; };
+  fill();
+  const showResult = (t, cls) => { const r = $('sResult'); r.textContent = t; r.className = 'msg ' + (cls || ''); };
+  $('sSave').onclick = () => {
+    const db = cleanDb($('sDb').value);
+    if (db && !DB_RE.test(db)) { showResult('データベースのURLの形が違います。Firebaseの「データ」タブに出ている https:// で始まるURLを貼ってください。', 'bad'); return; }
+    cfg = { ...cfg, key: $('sKey').value.trim(), db, model: $('sModel').value.trim(), gap: Math.max(4, Math.min(30, +$('sGap').value || 6)) };
+    store.set('cfg', cfg); resolvedModel = null; checkSetup(); showResult('保存しました。', '');
+  };
+  $('sNewRoom').onclick = () => {
+    if (!$('sNewRoom').dataset.armed) { $('sNewRoom').dataset.armed = 1; $('sNewRoom').textContent = 'もう一度押すと作り直します（印刷済みのQRは使えなくなります）'; return; }
+    delete $('sNewRoom').dataset.armed; $('sNewRoom').textContent = 'ルームIDを作り直す';
+    cfg.room = newRoomId(); store.set('cfg', cfg); fill(); showResult('新しいルームIDにしました。QRコードを印刷し直してください。', 'warn');
+  };
+  $('sTest').onclick = async () => {
+    $('sSave').onclick();
+    const out = [];
+    try { const m = await getModel(); out.push('Gemini: OK（' + m + '）'); } catch (e) { out.push('Gemini: ' + e.message); }
+    if (!cfg.db) out.push('データベース: URLが未入力です');
+    else try {
+      const r = await fetch(cfg.db + '/rooms/' + cfg.room + '/meta.json', { method: 'PATCH', body: JSON.stringify({ test: { '.sv': 'timestamp' } }) });
+      out.push(r.ok ? 'データベース: OK' : 'データベース: 書き込めません（' + r.status + '）。ルールを貼り替えて「公開」したか確認してください');
+    } catch (e) { out.push('データベース: つながりません'); }
+    showResult(out.join('\n'), out.some(s => !/OK/.test(s)) ? 'bad' : '');
+    $('sResult').style.whiteSpace = 'pre-line';
+  };
+  const RULES = JSON.stringify({ rules: { rooms: { $room: {
+    '.read': '$room.matches(/^[a-z0-9]{6,32}$/)',
+    '.write': '$room.matches(/^[a-z0-9]{6,32}$/)',
+    lines: { $id: { '.validate': "newData.hasChildren(['en']) && newData.child('en').isString() && newData.child('en').val().length <= 3000" } }
+  } } } }, null, 2);
+  $('rulesText').textContent = RULES;
+  $('copyRules').onclick = () => navigator.clipboard.writeText(RULES).then(() => $('copyRules').textContent = 'コピーしました', () => {});
+
+  function checkSetup() {
+    const miss = [];
+    if (!cfg.key) miss.push('Gemini APIキー');
+    if (!cfg.db) miss.push('データベースのURL');
+    $('setupWarn').classList.toggle('hide', !miss.length);
+    $('setupWarn').textContent = miss.length ? '設定タブで「' + miss.join('」「') + '」を入れてください。準備の手順も設定タブにあります。' : '';
+  }
+  checkSetup();
+
+  /* --- glossary --- */
+  let gloss = store.get('gloss', null) || DEFAULT_GLOSS.map(r => ({ ja: r[0], en: r[1] }));
+  const saveGloss = () => store.set('gloss', gloss);
+  function renderGloss() {
+    const q = $('gSearch').value.trim().toLowerCase();
+    const body = $('gBody'); body.textContent = '';
+    gloss.forEach((g, i) => {
+      if (q && !(g.ja + ' ' + g.en).toLowerCase().includes(q)) return;
+      const tr = document.createElement('tr');
+      ['ja', 'en'].forEach(f => {
+        const td = document.createElement('td'), inp = document.createElement('input');
+        inp.value = g[f]; inp.id = 'g' + f + i; inp.setAttribute('aria-label', f === 'ja' ? '日本語' : '英語');
+        inp.onchange = () => { gloss[i][f] = inp.value.trim(); saveGloss(); };
+        td.appendChild(inp); tr.appendChild(td);
+      });
+      const td = document.createElement('td'), del = document.createElement('button');
+      del.textContent = '削除'; del.className = 'danger'; del.onclick = () => { gloss.splice(i, 1); saveGloss(); renderGloss(); };
+      td.appendChild(del); tr.appendChild(td); body.appendChild(tr);
+    });
+    $('gCount').textContent = gloss.length + '語を登録中';
+  }
+  renderGloss();
+  $('gSearch').oninput = renderGloss;
+  $('gAdd').onclick = () => { gloss.unshift({ ja: '', en: '' }); $('gSearch').value = ''; saveGloss(); renderGloss(); $('gja0').focus(); };
+  $('gReset').onclick = () => {
+    if (!$('gReset').dataset.armed) { $('gReset').dataset.armed = 1; $('gReset').textContent = 'もう一度押すと戻します（追加した用語は消えます）'; return; }
+    delete $('gReset').dataset.armed; $('gReset').textContent = '最初の用語集に戻す';
+    gloss = DEFAULT_GLOSS.map(r => ({ ja: r[0], en: r[1] })); saveGloss(); renderGloss();
+  };
+  $('gExport').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(gloss, null, 1)], { type: 'application/json' }));
+    a.download = 'church-glossary.json'; a.click();
+  };
+  $('gImportBtn').onclick = () => $('gImport').click();
+  $('gImport').onchange = async () => {
+    const f = $('gImport').files[0]; if (!f) return;
+    try {
+      const arr = JSON.parse(await f.text());
+      if (!Array.isArray(arr)) throw 0;
+      gloss = arr.filter(x => x && typeof x.ja === 'string' && typeof x.en === 'string').map(x => ({ ja: x.ja, en: x.en }));
+      saveGloss(); renderGloss();
+    } catch (e) { $('gCount').textContent = 'ファイルを読み込めませんでした。書き出したJSONファイルを選んでください。'; }
+  };
+
+  /* terms that appear in the text (including misrecognition variants) */
+  function termsFor(text) {
+    /* longest forms first; a shorter term counts only where a longer one did not already match */
+    const forms = [];
+    gloss.forEach((g, gi) => { if (g.ja && g.en) g.ja.split('/').map(x => x.trim()).filter(Boolean).forEach(f => forms.push({ f, gi })); });
+    forms.sort((x, y) => y.f.length - x.f.length);
+    const covered = new Array(text.length).fill(false), hit = new Map();
+    for (const { f, gi } of forms) {
+      let i = text.indexOf(f);
+      while (i !== -1) {
+        let free = false;
+        for (let k = i; k < i + f.length; k++) if (!covered[k]) { free = true; break; }
+        if (free) {
+          for (let k = i; k < i + f.length; k++) covered[k] = true;
+          if (!hit.has(gi)) hit.set(gi, new Set());
+          hit.get(gi).add(f);
+        }
+        i = text.indexOf(f, i + 1);
+      }
+    }
+    return [...hit].map(([gi, set]) => {
+      const g = gloss[gi], main = g.ja.split('/')[0].trim(), found = [...set];
+      return found.join(' / ') + ' → ' + g.en + (found.includes(main) ? '' : '（正しくは「' + main + '」）');
+    });
+  }
+
+  /* --- Gemini --- */
+  let resolvedModel = null;
+  async function getModel() {
+    if (!cfg.key) throw new Error('APIキーが未入力です');
+    if (cfg.model) return (resolvedModel = cfg.model.replace(/^models\//, ''));
+    if (resolvedModel) return resolvedModel;
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000', { headers: { 'x-goog-api-key': cfg.key } });
+    if (!r.ok) throw new Error(r.status === 400 || r.status === 403 ? 'APIキーが正しくないようです' : 'モデル一覧を取得できません（' + r.status + '）');
+    const j = await r.json();
+    const ok = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''));
+    const score = n => { const v = (n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]; return +v * 100 - (/preview|exp/.test(n) ? 50 : 0) - (/\d{2,}$/.test(n) ? 1 : 0); };
+    const lite = ok.filter(n => /^gemini-[\d.]+-flash-lite/.test(n) && !/tts|audio|live|image/.test(n)).sort((a, b) => score(b) - score(a));
+    if (!lite.length) throw new Error('使えるFlash-Liteモデルが見つかりません。詳しい設定でモデル名を指定してください');
+    resolvedModel = lite[0];
+    $('modelName').textContent = resolvedModel;
+    return resolvedModel;
+  }
+
+  const history = [];
+  async function translate(ja) {
+    const model = await getModel();
+    $('modelName').textContent = model;
+    const terms = termsFor(ja);
+    const ctx = history.slice(-3).map(h => 'JA: ' + h.ja + '\nEN: ' + h.en).join('\n');
+    const sys = 'You are a live interpreter for a sacrament meeting of The Church of Jesus Christ of Latter-day Saints in Japan. ' +
+      'Translate the Japanese talk excerpt into natural, reverent English that English-speaking members would hear in their own ward. ' +
+      'Use the official English terminology of the Church. For glossary entries, use the given English term whenever the Japanese word is used in that Church sense (a common word like 主 meaning "mainly" keeps its ordinary meaning). ' +
+      'The Japanese comes from speech recognition, has no punctuation and may contain misheard words (often homophones of Church terms); infer the intended meaning from context. ' +
+      'Translate only the NEW excerpt. Output the English translation only, with no notes, quotes or Japanese. If the excerpt is only filler (えー, あの), output nothing.';
+    const user = (terms.length ? 'Glossary (Japanese → official English term):\n' + terms.join('\n') + '\n\n' : '') +
+      (ctx ? 'Previous context (already translated, do not repeat):\n' + ctx + '\n\n' : '') +
+      'NEW excerpt:\n' + ja;
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.key },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { temperature: 0.2 } })
+    });
+    bumpCount();
+    if (r.status === 429) { const e = new Error('rate'); e.rate = true; throw e; }
+    if (!r.ok) throw new Error('翻訳エラー（' + r.status + '）');
+    const j = await r.json();
+    const text = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).map(p => p.text || '').join('').trim();
+    history.push({ ja, en: text });
+    return text;
+  }
+  function bumpCount() {
+    const c = store.get('count', {}); const d = localDate();
+    c[d] = (c[d] || 0) + 1; store.set('count', { [d]: c[d] });
+    $('reqCount').textContent = c[d];
+  }
+  $('reqCount').textContent = (store.get('count', {})[localDate()]) || 0;
+
+  /* --- publish to viewers --- */
+  async function publish(ja, en) {
+    if (!cfg.db) return;
+    await fetch(cfg.db + '/rooms/' + cfg.room + '/lines.json', { method: 'POST', body: JSON.stringify({ en, t: { '.sv': 'timestamp' } }) });
+  }
+  async function setLive(live) {
+    if (!cfg.db) return;
+    try { await fetch(cfg.db + '/rooms/' + cfg.room + '/meta.json', { method: 'PATCH', body: JSON.stringify({ live, at: { '.sv': 'timestamp' } }) }); } catch (e) {}
+  }
+  $('clearBtn').onclick = async () => {
+    const b = $('clearBtn');
+    if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'もう一度押すと消します'; setTimeout(() => { delete b.dataset.armed; b.textContent = '字幕を消して新しく始める'; }, 4000); return; }
+    delete b.dataset.armed; b.textContent = '字幕を消して新しく始める';
+    history.length = 0; $('plines').textContent = '';
+    if (cfg.db) try { await fetch(cfg.db + '/rooms/' + cfg.room + '/lines.json', { method: 'DELETE' }); } catch (e) {}
+  };
+
+  /* --- queue: batch finished sentences, respect free-tier rate --- */
+  let buffer = [], lastReq = 0, busy = false, backoffUntil = 0;
+  const pstatus = (t, cls) => { $('pstatus').textContent = t; $('pdot').className = 'dot ' + (cls || ''); };
+  function addLine(ja, en, err) {
+    const d = document.createElement('div'); d.className = 'ln';
+    const a = document.createElement('div'); a.className = 'ja'; a.textContent = ja;
+    const b = document.createElement('div'); b.className = 'en'; b.textContent = en;
+    if (err) b.style.color = 'var(--bad)';
+    d.append(a, b); $('plines').prepend(d);
+  }
+  function enqueue(ja) { ja = ja.trim(); if (ja) { buffer.push(ja); $('queueCount').textContent = buffer.length; } }
+  async function pump() {
+    const gap = (cfg.gap || 6) * 1000, now = Date.now();
+    if (busy || !buffer.length || now < backoffUntil || now - lastReq < gap) return;
+    busy = true; lastReq = now;
+    const items = buffer.splice(0, buffer.length); const ja = items.join('。');
+    $('queueCount').textContent = 0;
+    try {
+      const en = await translate(ja);
+      if (en) { addLine(ja, en); await publish(ja, en).catch(() => addLine('', '参加者への送信に失敗しました。ネット接続を確認してください。', true)); }
+    } catch (e) {
+      buffer.unshift(...items); $('queueCount').textContent = buffer.length;
+      if (e.rate) { backoffUntil = Date.now() + 20000; addLine('', '無料枠の回数制限に達しました。20秒待って続けます。', true); }
+      else { backoffUntil = Date.now() + 5000; addLine(ja, e.message, true); if (/APIキー/.test(e.message)) buffer.length = 0; }
+    } finally { busy = false; }
+  }
+  setInterval(pump, 500);
+  $('manualSend').onclick = () => { enqueue($('manualJa').value); $('manualJa').value = ''; lastReq = 0; };
+
+  /* --- speech recognition --- */
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, listening = false, wake = null;
+  if (!SR) { pstatus('このブラウザは音声認識に対応していません。Chromeで開いてください。', 'err'); $('micBtn').disabled = true; }
+  function startRec() {
+    rec = new SR(); rec.lang = 'ja-JP'; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = ev => {
+      let interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        const r = ev.results[i];
+        if (r.isFinal) enqueue(r[0].transcript); else interim += r[0].transcript;
+      }
+      $('interim').textContent = interim || '…';
+    };
+    rec.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { listening = false; pstatus('マイクの使用が許可されていません。アドレスバーの鍵マークから許可してください。', 'err'); }
+      else if (e.error === 'audio-capture') { listening = false; pstatus('マイクが見つかりません。', 'err'); }
+    };
+    rec.onend = () => { if (listening) setTimeout(() => { try { startRec(); } catch (x) {} }, 250); else { pstatus('停止中'); $('micBtn').textContent = '● 聞き取りを開始'; } };
+    rec.start();
+  }
+  $('micBtn').onclick = async () => {
+    if (listening) {
+      listening = false; try { rec.stop(); } catch (e) {} setLive(false);
+      try { wake && wake.release(); } catch (e) {} wake = null;
+      return;
+    }
+    checkSetup();
+    listening = true; $('micBtn').textContent = '■ 聞き取りを止める'; pstatus('聞き取り中', 'on');
+    try { startRec(); } catch (e) { listening = false; pstatus('開始できませんでした', 'err'); return; }
+    setLive(true);
+    try { wake = await navigator.wakeLock.request('screen'); } catch (e) {}
+  };
+
+  /* --- QR --- */
+  const viewUrl = () => location.origin + location.pathname + '?room=' + cfg.room + '&db=' + encodeURIComponent(cfg.db);
+  function drawQr() {
+    const has = !!cfg.db;
+    $('qrMissing').classList.toggle('hide', has);
+    $('printArea').classList.toggle('hide', !has);
+    if (!has) { $('viewUrl').textContent = ''; return; }
+    const url = viewUrl();
+    $('viewUrl').textContent = url;
+    const box = $('qrBox'); box.textContent = '';
+    const t1 = document.createElement('div'); t1.className = 't'; t1.textContent = 'Live English Translation';
+    box.appendChild(t1);
+    if (typeof qrcode === 'function') {
+      const q = qrcode(0, 'M'); q.addData(url); q.make();
+      const holder = document.createElement('div'); holder.innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+      box.appendChild(holder.firstChild);
+    } else { const p = document.createElement('p'); p.textContent = 'QRコードの部品を読み込めませんでした。ネット接続を確認してください。'; box.appendChild(p); }
+    const t2 = document.createElement('div'); t2.textContent = 'Scan with your phone camera to read the talks in English'; t2.style.textAlign = 'center';
+    box.appendChild(t2);
+  }
+  $('printBtn').onclick = () => { drawQr(); window.print(); };
+  $('copyUrl').onclick = () => navigator.clipboard.writeText(viewUrl()).then(() => $('copyUrl').textContent = 'コピーしました', () => {});
+  $('openView').onclick = () => window.open(viewUrl(), '_blank');
+}
+
+}
+</script>
+</body>
+</html>

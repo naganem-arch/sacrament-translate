@@ -48,11 +48,17 @@ code,.url{overflow-wrap:anywhere}
 .msg.bad{border-inline-start:4px solid var(--bad)}
 /* viewer */
 body.viewer{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-.vhead{position:sticky;top:0;background:#14213d;color:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center;justify-content:space-between;z-index:2}
+.vtop{position:sticky;top:0;z-index:2}
+.vhead{background:#14213d;color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .vhead button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35);min-width:44px;padding:0 10px}
+.vhead button[aria-pressed=true]{background:#fff;color:#14213d;font-weight:600}
+.ttsbar{background:var(--card);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ttsbar select{width:auto;max-width:100%;padding:6px 8px;font-size:15px}
+.ttsbar .mute{flex-basis:100%}
 .vlines{padding:14px 16px 120px;max-width:760px;margin:0 auto;display:grid;gap:14px}
 .vlines p{margin:0;font-size:var(--fs,22px);line-height:1.45}
 .vlines p.old{color:var(--mute)}
+.vlines p.speaking{color:var(--ink);border-inline-start:4px solid var(--acc);padding-inline-start:10px}
 .jump{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;border:0;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;inset:0;display:grid;place-items:center}.qrbox{max-width:none;width:80vw}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -61,11 +67,18 @@ body.viewer{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 <body>
 <!-- ===== Viewer (attendee) ===== -->
 <div id="viewer" class="hide">
+  <div class="vtop">
   <div class="vhead">
     <div><span id="vdot" class="dot"></span><span id="vstatus">Connecting…</span></div>
-    <div class="row"><button id="fsMinus" aria-label="Smaller text">A−</button><button id="fsPlus" aria-label="Larger text">A+</button></div>
+    <div class="row"><button id="ttsBtn" aria-pressed="false" aria-label="Read aloud">🔊 Listen</button><button id="fsMinus" aria-label="Smaller text">A−</button><button id="fsPlus" aria-label="Larger text">A+</button></div>
   </div>
-  <div id="vlines" class="vlines" aria-live="polite"><p class="old" id="vempty">Live English translation will appear here when the talk begins.</p></div>
+  <div id="ttsBar" class="ttsbar hide">
+    <label class="row" style="gap:6px">Voice <select id="ttsVoice"></select></label>
+    <label class="row" style="gap:6px">Speed <select id="ttsRate"><option value="0.9">Slow</option><option value="1">Normal</option><option value="1.15">Fast</option><option value="1.3">Faster</option></select></label>
+    <span class="mute" id="ttsNote">Reading new captions aloud. Please use earphones. Keep this page open with the screen on.</span>
+  </div>
+  </div>
+  <div id="vlines" class="vlines" aria-live="polite"><p class="old" id="vempty">Live English translation will appear here when the talk begins.<span id="ttsHint"><br>Tap “🔊 Listen” to also hear it read aloud (please use earphones).</span></p></div>
   <button id="jump" class="jump hide">Jump to latest ↓</button>
 </div>
 
@@ -356,6 +369,7 @@ function startViewer() {
       else if (shown.get(k).textContent !== en) shown.get(k).textContent = en;
     }
     $('vempty').classList.toggle('hide', keys.length > 0);
+    ttsSync(keys, keep, lines);
     const ps = [...shown.values()];
     ps.forEach((p, i) => p.classList.toggle('old', i < ps.length - 3));
     const live = state.meta && state.meta.live === true;
@@ -363,6 +377,112 @@ function startViewer() {
     if (follow) window.scrollTo({ top: document.body.scrollHeight });
     else $('jump').classList.remove('hide');
   }
+
+  /* ---------- read aloud: free browser voice on each viewer's own phone ---------- */
+  const synth = window.speechSynthesis;
+  const ttsOk = !!synth && typeof SpeechSynthesisUtterance === 'function';
+  const MAX_WAITING = 2;          /* captions waiting to be spoken; older ones are skipped */
+  const tts = { on: false, queue: [], cur: null, curK: null, timer: 0, voice: null, rate: +store.get('ttsRate', 1) || 1 };
+  const spoken = new Set();
+  const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy)\b/i;
+  if (!ttsOk) { $('ttsBtn').classList.add('hide'); $('ttsHint').classList.add('hide'); }
+
+  function loadVoices() {
+    if (!ttsOk) return;
+    const vs = synth.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang) && !NOVELTY.test(v.name));
+    const sel = $('ttsVoice'), saved = store.get('ttsVoice', '');
+    const score = v => (/^en[-_]US/i.test(v.lang) ? 4 : /^en[-_]GB/i.test(v.lang) ? 3 : 1) + (v.default ? 1 : 0) + (v.localService ? 1 : 0) + (/natural|enhanced|premium|neural|google|samantha/i.test(v.name) ? 2 : 0);
+    vs.sort((a, b) => score(b) - score(a));
+    tts.voice = vs.find(v => v.voiceURI === saved) || vs[0] || null;
+    sel.textContent = '';
+    if (!vs.length) { const o = document.createElement('option'); o.textContent = 'Default English'; sel.appendChild(o); return; }
+    vs.forEach(v => { const o = document.createElement('option'); o.value = v.voiceURI; o.textContent = v.name + ' (' + v.lang + ')'; o.selected = v === tts.voice; sel.appendChild(o); });
+  }
+  if (ttsOk) {
+    loadVoices();
+    if (synth.addEventListener) synth.addEventListener('voiceschanged', loadVoices); else synth.onvoiceschanged = loadVoices;
+  }
+  $('ttsVoice').onchange = () => { store.set('ttsVoice', $('ttsVoice').value); loadVoices(); };
+  $('ttsRate').value = String(tts.rate);
+  if ($('ttsRate').selectedIndex < 0) { tts.rate = 1; $('ttsRate').value = '1'; }
+  $('ttsRate').onchange = () => { tts.rate = +$('ttsRate').value || 1; store.set('ttsRate', tts.rate); };
+
+  /* split into sentence-sized pieces (some browsers cut off long utterances) */
+  function chunks(t) {
+    const out = [], LIM = 180;
+    let cur = '';
+    const parts = t.replace(/\s+/g, ' ').match(/[^.!?;]+[.!?;]*["'”’)\]]*\s*/g) || [t];
+    for (let p of parts) {
+      while (p.length > LIM) {
+        let cut = p.lastIndexOf(', ', LIM); if (cut < 60) cut = p.lastIndexOf(' ', LIM); if (cut < 60) cut = LIM;
+        if (cur.trim()) out.push(cur.trim()); cur = '';
+        out.push(p.slice(0, cut + 1).trim()); p = p.slice(cut + 1);
+      }
+      if ((cur + p).length > LIM) { if (cur.trim()) out.push(cur.trim()); cur = p; } else cur += p;
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+  function markSpeaking(k) {
+    for (const [key, el] of shown) el.classList.toggle('speaking', key === k);
+  }
+  function speakNext() {
+    clearTimeout(tts.timer);
+    tts.cur = null; tts.curK = null;
+    if (!tts.on || !tts.queue.length) { markSpeaking(null); return; }
+    const item = tts.queue.shift();
+    const u = new SpeechSynthesisUtterance(item.text);
+    u.lang = tts.voice ? tts.voice.lang : 'en-US';
+    if (tts.voice) u.voice = tts.voice;
+    u.rate = tts.rate;
+    let done = false;
+    const fin = () => { if (done) return; done = true; if (tts.cur === u) speakNext(); };
+    u.onend = fin; u.onerror = fin;
+    tts.cur = u; tts.curK = item.k;
+    markSpeaking(item.k);
+    try { synth.resume(); } catch (e) {}
+    synth.speak(u);
+    /* safety net: if the browser never reports the end, move on */
+    tts.timer = setTimeout(() => { if (tts.cur === u) { tts.cur = null; try { synth.cancel(); } catch (e) {} done = true; speakNext(); } }, 8000 + item.text.length * 110 / tts.rate);
+  }
+  function ttsAdd(k, text) {
+    text = (text || '').trim(); if (!text) return;
+    chunks(text).forEach(c => tts.queue.push({ k, text: c }));
+    const waiting = [...new Set(tts.queue.map(q => q.k))];
+    if (waiting.length > MAX_WAITING) { const keepK = new Set(waiting.slice(-MAX_WAITING)); tts.queue = tts.queue.filter(q => keepK.has(q.k)); }
+    if (!tts.cur) speakNext();
+  }
+  function ttsSync(keys, keep, lines) {
+    if (!tts.on) return;
+    tts.queue = tts.queue.filter(q => q.k == null || keep.has(q.k));
+    if (tts.curK != null && !keep.has(tts.curK)) { tts.cur = null; try { synth.cancel(); } catch (e) {} speakNext(); }
+    for (const k of keys) if (!spoken.has(k)) { spoken.add(k); ttsAdd(k, lines[k] && typeof lines[k].en === 'string' ? lines[k].en : ''); }
+  }
+  function setTtsUi() {
+    $('ttsBtn').setAttribute('aria-pressed', tts.on);
+    $('ttsBtn').textContent = tts.on ? '🔊 On' : '🔊 Listen';
+    $('ttsBar').classList.toggle('hide', !tts.on);
+  }
+  $('ttsBtn').onclick = () => {
+    if (!ttsOk) return;
+    tts.on = !tts.on; setTtsUi();
+    tts.queue = []; clearTimeout(tts.timer); tts.cur = null; tts.curK = null;
+    if (synth.speaking || synth.pending) { try { synth.cancel(); } catch (e) {} }
+    if (tts.on) {
+      loadVoices();
+      for (const k of shown.keys()) spoken.add(k);   /* only captions that arrive from now on */
+      /* speak right inside this tap: iPhone and Android allow sound only after a tap */
+      tts.queue.push({ k: null, text: 'Read aloud is on.' });
+      speakNext();
+    } else markSpeaking(null);
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !tts.on) return;
+    /* back on the page: skip what piled up, keep only the newest caption */
+    const last = tts.queue.length ? tts.queue[tts.queue.length - 1].k : null;
+    tts.queue = tts.queue.filter(q => q.k === last);
+    if (tts.cur && !synth.speaking) { tts.cur = null; speakNext(); }
+  });
 
   let es, retry = 1000;
   function connect() {
